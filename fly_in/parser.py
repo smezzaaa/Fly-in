@@ -6,7 +6,7 @@
 #    By: smeza-ro <smeza-ro@student.42.fr>          +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/10/14 11:09:29 by smeza-ro          #+#    #+#              #
-#    Updated: 2026/10/14 12:14:48 by smeza-ro         ###   ########.fr        #
+#    Updated: 2026/12/01 18:00:45 by smeza-ro         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -37,38 +37,38 @@ class MapGen:
                     self.set_nbdrones(pos, line, n)
                     pos = 1
                 elif line.strip().startswith("start_hub:"):
-                    self.set_start(pos, line, f"[ERROR] line {n}, <start_hub>")
+                    self.set_start(pos, line, f"line {n}, <start_hub>")
                 elif line.strip().startswith("end_hub:"):
-                    self.set_end(pos, line, f"[ERROR] line {n}, <end_hub>")
+                    self.set_end(pos, line, f"line {n}, <end_hub>")
                 elif line.strip().startswith("hub:"):
-                    self.set_hub(pos, line, f"[ERROR] line {n}, <hub>")
+                    self.set_hub(pos, line, f"line {n}, <hub>")
                 elif line.strip().startswith("connection:"):
                     pos = 2
-                    self.set_connection(pos, line, f"[ERROR] line {n}, <connection>")
+                    self.set_connection(pos, line, f"line {n}, <connection>")
                 else:
-                    raise ParseError(f"[ERROR] line {n}, unknown item in map")
+                    raise ParseError(f"line {n}, unknown item in map")
         if (not self.nb or not self.start or not self.end
              or not self.hubs or not self.connections):
-            raise ParseError("[ERROR] missing map item:"
+            raise ParseError("missing map item:"
                             " expected <nb_drones> <start_hub>"
                             " <end_hub> <hub> <connection>")
-        self.check_repetition("[ERROR] Repetition error:")
-        self.check_coord("[ERROR] Repetition error:")
+        self.check_repetition("Repetition error:")
+        self.check_coord("Repetition error:")
         return self.create_map()
 
     def set_nbdrones(self, p, l, i):
         if p != 0:
-            raise ParseError(f"[ERROR] line {i}, <nb_drones> must be declared first")
+            raise ParseError(f"line {i}, <nb_drones> must be declared first")
         n = l.split(":")[1]
         try:
             n = int(n)
         except ValueError as e:
-            raise ValueError(f"[ERROR] line {i} : {e}")
+            raise ValueError(f"line {i} : {e}")
         self.nb.append(n)
         if len(self.nb) > 1:
-            raise ParseError(f"[ERROR] line {i}, <nb_drones> repetition found")
+            raise ParseError(f"line {i}, <nb_drones> repetition found")
         if n <= 0:
-            raise ParseError(f"[ERROR] line {i}, <nb_drones> invalid number of drones")
+            raise ParseError(f"line {i}, <nb_drones> invalid number of drones")
 
     def set_start(self, p, l, msg):
         if p != 1:
@@ -235,7 +235,7 @@ class MapGen:
                  self.hubs,
                  self.connections)
         for c in self.connections:
-            c.a.connect_to("[ERROR] <connections>", c.b, c)
+            c.a.connect_to("<connections>", c.b, c)
         mymap.initialize_hub_cost()
         return mymap
 

@@ -4,17 +4,16 @@ from .errors import ParseError, MapError
 
 HUB_KEYS = {"zone", "color", "max_drones"}
 ZONE_KEYS = {"normal", "blocked", "restricted", "priority"}
-COLOR_KEYS = {"crimson", "violet", "rainbow", "darkred", "maroon", "black", "green", "blue", "white", "red", "yellow", "orange", "cyan", "purple", "brown", "lime", "magenta", "gold"}
+#COLOR_KEYS = {"crimson", "violet", "rainbow", "darkred", "maroon", "black", "green", "blue", "white", "red", "yellow", "orange", "cyan", "purple", "brown", "lime", "magenta", "gold"}
 
 
 class Hub:
     def __init__(self, name, coord, data=None):
         self.name = name
         self.coord = coord
-        self.color = "none"
+        self.color = "yellow"
         self.zone = "normal"
         self.max_c = 1
-        self.status = {}
         self.data = data or []
         self.connection = set()
         self.n_hubs = set()
@@ -23,6 +22,7 @@ class Hub:
         self.g_cost = 0.0
         self.blocked = False
         self.parent = None
+        self.status: dict[int, int] = {}
 
     def validate_metadata(self, msg, unlimited_capacity=False):
         seen = set()
@@ -34,7 +34,7 @@ class Hub:
             seen.add(key)
             if key == "zone" and value not in ZONE_KEYS:
                 raise ParseError(f"{msg}: invalid zone type")
-            elif key == "color" and value not in COLOR_KEYS:
+            elif key == "color" and not value.isalpha():
                 raise ParseError(f"{msg}: invalid color type")
             # Capacity metadata on start/end is explicitly ignored, including its value.
             if key == "max_drones" and not unlimited_capacity:
@@ -78,7 +78,7 @@ class Hub:
         for c in self.connection:
             if c.a == neighbour or c.b == neighbour:
                 return c
-        raise MapError(f"[ERROR] connection <{self.name}-{neighbour.name}> not found")
+        raise MapError(f" connection <{self.name}-{neighbour.name}> not found")
         return None
 
     def get_cost(self, g_costs, t):

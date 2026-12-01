@@ -1,5 +1,5 @@
 from .hubs import Hub, StartHub, EndHub
-from .errors import ParseError, MapError
+from .errors import ParseError, MapError, PygameError
 from .connections import Connection
 from .parser import MapGen
 from .map import Map
@@ -14,4 +14,5 @@ __all__ = ["Hub",
             "Map",
             "MapGen",
             "Drone",
-            "MapError"]
+            "MapError",
+            "PygameError"]

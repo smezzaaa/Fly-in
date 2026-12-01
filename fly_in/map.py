@@ -20,7 +20,7 @@ class Map:
 
     def create_drones(self):
         for i in range (1, self.nb_drones + 1):
-            self.drones.append(Drone(self.start, self.end, i, self.start.coord, (0, self.start)))
+            self.drones.append(Drone(self.start, self.end, i, self.start))
 
     def initialize_hub_cost(self):
         for h in self.hubs:

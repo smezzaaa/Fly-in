@@ -12,8 +12,8 @@ def get_distance(a: Hub, b: Hub) -> int:
     return (dst_x + dst_y)
 
 
-def retrace_path(parents, end: tuple[Hub, int]) -> list[Hub]:
-    path: list[(Hub, tuple)] = []
+def retrace_path(parents, end: tuple[Hub, int]) -> list[(Hub, int)]:
+    path: list[(Hub, int)] = []
     curr = end
     while curr is not None:
         path.append(curr)
@@ -29,12 +29,12 @@ def calculate_t(n, curr_t, curr):
         return curr_t + 1
 
 
-def a_star(start: StartHub, end: EndHub, d) -> list[Hub]:
+def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
     #print("=== NEIGHBOURS ===")
     logged: list[tuple] = []
     seen: set[tuple] = set()
     g_costs = {(start, 0): 0}
-    parents: dict(tuple, tuple) = {(start, 0): None}
+    parents: dict[tuple, tuple] = {(start, 0): None}
     logged.append((start, 0))
     start.h_cost = get_distance(start, end)
 
@@ -51,8 +51,6 @@ def a_star(start: StartHub, end: EndHub, d) -> list[Hub]:
         if (curr[0] == end):
             return retrace_path(parents, curr)
         neighbours = curr[0].n_hubs.copy()
-        #for n in neighbours:
-        #    print(f"{curr[0].name} neighbour -> {n.name}")
         neighbours.add(curr[0])
         for n in neighbours:
             next_t = calculate_t(n, curr[1], curr[0])
