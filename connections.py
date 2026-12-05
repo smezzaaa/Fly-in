@@ -1,4 +1,4 @@
-from .errors import ParseError, MapError
+from errors import ParseError, MapError
 
 class Connection:
     def __init__(self, a, b, data=None):

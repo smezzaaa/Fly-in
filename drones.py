@@ -1,5 +1,5 @@
-from .a_star import a_star
-from .errors import MapError
+from a_star import a_star
+from errors import MapError
 
 class Drone():
     def __init__(self, start, goal, id, pos):
@@ -8,26 +8,17 @@ class Drone():
         self.id = id
         self.pos = pos
         self.path = []
+        self.r_count = 0
 
     def booking_hub(self):
         for i, (curr, t) in enumerate(self.path):
-            if curr is self.start or curr is self.goal:
-                continue
-
-            if curr.zone == "restricted" and i > 0:
+            if i > 0:
                 previous_hub = self.path[i - 1][0]
-
-                # Waiting in the same hub doesn't use a connection.
                 if previous_hub is not curr:
-                    connection = curr.get_connection(previous_hub)
-                    if connection is None:
-                        raise MapError(
-                            f"connection "
-                            f"{previous_hub.name}-{curr.name} has not been found"
-                        )
-                    connection.book(t - 1)
+                    curr.get_connection(previous_hub).book(t)
 
-            curr.book(t)
+            if curr is not self.start and curr is not self.goal:
+                curr.book(t)
 
     def create_new_path(self):
         self.path = a_star(self.start, self.goal, self)

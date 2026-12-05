@@ -1,6 +1,6 @@
 """Hub models and metadata validation."""
 
-from .errors import ParseError, MapError
+from errors import ParseError, MapError
 
 HUB_KEYS = {"zone", "color", "max_drones"}
 ZONE_KEYS = {"normal", "blocked", "restricted", "priority"}

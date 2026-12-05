@@ -1,8 +1,8 @@
-from .connections import Connection
-from .errors import ParseError
-from .hubs import Hub, EndHub, StartHub
-from .a_star import a_star
-from .drones import Drone
+from connections import Connection
+from errors import ParseError
+from hubs import Hub, EndHub, StartHub
+from a_star import a_star
+from drones import Drone
 
 class Map:
     def __init__(self,

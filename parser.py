@@ -1,19 +1,7 @@
-# **************************************************************************** #
-#                                                                              #
-#                                                         :::      ::::::::    #
-#    parser.py                                          :+:      :+:    :+:    #
-#                                                     +:+ +:+         +:+      #
-#    By: smeza-ro <smeza-ro@student.42.fr>          +#+  +:+       +#+         #
-#                                                 +#+#+#+#+#+   +#+            #
-#    Created: 2026/10/14 11:09:29 by smeza-ro          #+#    #+#              #
-#    Updated: 2026/12/01 18:00:45 by smeza-ro         ###   ########.fr        #
-#                                                                              #
-# **************************************************************************** #
-
-from .connections import Connection
-from .errors import ParseError
-from .hubs import Hub, EndHub, StartHub
-from .map import Map
+from connections import Connection
+from errors import ParseError
+from hubs import Hub, EndHub, StartHub
+from map import Map
 
 class MapGen:
     def __init__(self, path):

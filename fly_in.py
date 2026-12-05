@@ -1,7 +1,7 @@
-from .errors import MapError
-from .hubs import Hub, StartHub, EndHub
-from .connections import Connection
-from .drones import Drone
+from errors import MapError
+from hubs import Hub, StartHub, EndHub
+from connections import Connection
+from drones import Drone
 
 def simulation(drones):
     timeline = {}
@@ -20,4 +20,6 @@ def fly_in(drones: Drone):
         d.create_new_path()
         #d.set_status()
         d.booking_hub()
+    for drone in drones:
+        print(drone.id, [(hub.name, turn) for hub, turn in drone.path])
     return simulation(drones)

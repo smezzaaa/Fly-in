@@ -1,4 +1,8 @@
-from fly_in import Map, Connection, Hub, Drone, PygameError
+from map import Map
+from connections import Connection
+from hubs import Hub
+from drones import Drone
+from errors import PygameError
 import pygame
 from typing import Any
 import math
@@ -8,6 +12,7 @@ class NyanCat(pygame.sprite.Sprite):
         super().__init__()
         self.image = image
         self.coord = coord
+        self.turn = 0
         self.rect: pygame.rect.Rect = self.image.get_rect()
         self.rect.center = (int(coord[0]), int(coord[1]))
         self.target = (coord[0], coord[1])
@@ -15,8 +20,10 @@ class NyanCat(pygame.sprite.Sprite):
     def set_target(self, pos):
         self.target = (float(pos[0]), float(pos[1]))
 
-    def update_cat(self, speed):
-        x, y = self.coord[0], self.coord[1]
+    def get_coord(self):
+        return self.coord
+
+    def update_cat(self, speed, hub):
         dx = self.target[0] - self.coord[0]
         dy = self.target[1] - self.coord[1]
         distance = math.hypot(dx, dy)
@@ -44,10 +51,8 @@ class PygameMap:
         self.scale = 0
         self.offset_x = 0
         self.offset_y = 0
-        self.min_x = 0
         self.max_x = 0
         self.min_y = 0
-        self.max_y = 0
 
     def set_drone(self):
         for d in self.game_map.drones:
@@ -55,7 +60,18 @@ class PygameMap:
             one_cat = NyanCat(pygame.image.load("momo_drone.png"), scaled_coord)
             self.cat.add(one_cat)
             self.cat_drone[d] = one_cat
-            
+
+    def run(self):
+        self.screen = pygame.display.set_mode((self.width, self.height))
+        clock = pygame.time.Clock()
+        self.prepare_layout()
+        while self.running:
+            self.handle_events()
+            for d, cat in self.cat_drone.items():
+                cat.update_cat(20, d.pos)
+            #self.update()
+            self.draw()
+            clock.tick(60)    
 
     def prepare_layout(self):
         hubs = self.game_map.hubs
@@ -85,18 +101,6 @@ class PygameMap:
         screen_y = self.offset_y + (self.max_y - y) * self.scale
         return round(screen_x), round(screen_y)
 
-    def run(self):
-        self.screen = pygame.display.set_mode((self.width, self.height))
-        clock = pygame.time.Clock()
-        self.prepare_layout()
-        while self.running:
-            self.handle_events()
-            for cat in self.cat_drone.values():
-                cat.update_cat(20)
-            #self.update()
-            self.draw()
-            clock.tick(60)
-
     def handle_events(self):
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
@@ -111,9 +115,15 @@ class PygameMap:
         print(f"=== TURN {self.turn} ===")
         moves = self.simulation.get(self.turn, [])
         for d, h in moves:
-            d.pos = h
             print(f"D{d.id} - {h.name}")
-            self.cat_drone[d].set_target(self.to_screen(h.coord))
+            if h.zone == "restricted" and d.r_count == 0:
+                dx = (self.to_screen(h.coord)[0] - self.cat_drone[d].coord[0]) / 2
+                dy = (self.to_screen(h.coord)[1] - self.cat_drone[d].coord[1]) / 2
+                self.cat_drone[d].set_target((dx + self.cat_drone[d].coord[0], dy + self.cat_drone[d].coord[1]))
+                d.r_count += 1
+            else:
+                self.cat_drone[d].set_target(self.to_screen(h.coord))
+                d.r_count = 0
         self.turn += 1
 
     def draw(self):
@@ -124,12 +134,10 @@ class PygameMap:
             pygame.draw.line(self.screen, (120,130,145), a, b, 4)
         for h in self.game_map.hubs:
             pos = self.to_screen(h.coord)
+            if h.color == "rainbow":
+                h.color = "white"
             pygame.draw.circle(self.screen, h.color, pos, 22)
             label = self.font.render(f"{h.name} - {h.max_c}", True, (255, 255, 255))
             self.screen.blit(label, (pos[0] - 25, pos[1] + 28))
-        for d in self.game_map.drones:
-            pos = self.to_screen(d.pos.coord)
-            
         self.cat.draw(self.screen)
-        #pygame.draw.circle(self.screen, "black", pos, 8)
         pygame.display.flip()

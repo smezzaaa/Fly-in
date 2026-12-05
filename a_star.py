@@ -1,5 +1,5 @@
-from .errors import ParseError
-from .hubs import Hub, EndHub, StartHub
+from errors import ParseError
+from hubs import Hub, EndHub, StartHub
 
 
 def get_distance(a: Hub, b: Hub) -> int:
@@ -12,13 +12,21 @@ def get_distance(a: Hub, b: Hub) -> int:
     return (dst_x + dst_y)
 
 
-def retrace_path(parents, end: tuple[Hub, int]) -> list[(Hub, int)]:
-    path: list[(Hub, int)] = []
+def retrace_path(parents, end: tuple[Hub, int]) -> list[tuple[Hub, int]]:
+    raw: list[tuple[Hub, int]] = []
     curr = end
     while curr is not None:
-        path.append(curr)
+        raw.append(curr)
         curr = parents[curr]
-    path.reverse()
+    raw.reverse()
+
+    path: list[tuple[Hub, int]] = [raw[0]]
+    for (prev_hub, prev_t), (hub, t) in zip(raw, raw[1:]):
+        if hub.zone == "restricted" and hub is not prev_hub:
+            # mid-connection turns: target is already the restricted hub
+            for mid_t in range(prev_t + 1, t):
+                path.append((hub, mid_t))
+        path.append((hub, t))
     return path
 
 
@@ -57,17 +65,13 @@ def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
             next_state = (n, next_t)
             if next_state in seen:
                 continue
-            if n.zone == "restricted" and n is not curr[0]:
+            if n is not curr[0]:
                 connection = n.get_connection(curr[0])
-                if connection.is_full_at(curr[1] + 1) or n.is_full_at(next_t):
-                    parents[(curr[0], next_t - 1)] = curr
-                    parents[(curr[0], next_t)] = curr
+                if connection.is_full_at(curr[1] + 1):
                     continue
             else:
                 #print(f"{n.name} is full at {next_t} = {n.is_full_at(next_t)}")
                 if n.is_full_at(next_t):
-                    next_state = (curr[0], next_t)
-                    parents[next_state] = curr
                     continue
 
             move_cost = next_t - curr[1]
@@ -76,8 +80,6 @@ def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
             if temp_path < previous_cost:
                 g_costs[next_state] = temp_path
                 n.h_cost = get_distance(n, end)
-                if n.zone == "restricted":
-                    parents[(n, next_t - 1)] = curr
                 parents[next_state] = curr
                 if next_state not in logged:
                     logged.append(next_state)

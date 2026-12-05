@@ -1,18 +1,12 @@
-
 import pygame
-from fly_in import ParseError, MapGen, Map, MapError, fly_in, Drone
+from errors import ParseError, MapError
+from parser import MapGen
+from map import Map
+from fly_in import fly_in
 from gui import PygameMap
 
-#pygame.init()
-#screen = pygame.display.set_mode((800, 600))
-#running = True
-#while running:
-#	for event in pygame.event.get():
-#		if event.type == pygame.QUIT:
-#			running = False
-
 def main():
-    path = "/home/smeza-ro/Desktop/Fly-in/maps/medium/01_dead_end_trap.txt"
+    path = "/home/smeza-ro/Desktop/Fly-in/maps/challenger/01_the_impossible_dream.txt"
     try:
         pygame.init()
         mymap = MapGen(path).parser()
