@@ -8,15 +8,17 @@ class Button:
         self.name = name
         self.x = x
         self.y = y
-        self.color = "blue"
-        self.shape = pygame.Rect(x, y, 360, 68)
-        self.font = pygame.font.SysFont(None, 30)
+        self.color = "midnightblue"
+        self.shape = pygame.Rect(x, y, 640, 75)
+        self.font = pygame.font.SysFont(None, 70)
 
-    def draw_button(self, screen):
-        pygame.draw.rect(screen, self.color, self.shape)
+    def draw_button(self, screen, mouse_pos):
+        if self.shape.collidepoint(mouse_pos):
+            pygame.draw.rect(screen, (0, 255, 255), self.shape)
+        pygame.draw.rect(screen, self.color, self.shape, 5)
         cap_name = self.name.upper()
-        label = self.font.render(f"{cap_name}", True, (255, 255, 255))
-        screen.blit(label, (self.x + 60, self.y + 20))
+        label = self.font.render(f"{cap_name}", True, (25, 25, 112))
+        screen.blit(label, (self.x + 60, self.y + 18))
 
 
 class Menu:
@@ -29,6 +31,7 @@ class Menu:
         self.status = "HOME"
         self.buttons = []
         self.labels = ["easy", "medium", "hard", "challenger"]
+        self.menu_font = None
 
     def run(self):
         pygame.init()
@@ -42,6 +45,7 @@ class Menu:
 
     def prepare_layout(self):
         i = 0
+        self.menu_font = pygame.font.SysFont("impact", 100, True)
         for l in self.labels:
             new_button = Button(l, (self.width / 3), (self.height / 3) + i)
             self.buttons.append(new_button)
@@ -59,8 +63,8 @@ class Menu:
             if b.shape.collidepoint(pos):
                 self.map += f"/{b.name}"
                 if self.status == "HOME":
-                    self.status = "SELECTION"
-                elif self.status == "SELECTION":
+                    self.status = "MAP_SELECTION"
+                elif self.status == "MAP_SELECTION":
                     self.status = "DONE"
                 self.set_labels(b.name)
                 self.buttons.clear()
@@ -68,9 +72,16 @@ class Menu:
                 break
 
     def draw(self):
-        self.screen.fill("cyan")
+        if self.status == "HOME":
+            self.screen.fill("gold")
+            title = self.menu_font.render("FLY-IN GAME: choose your level", True, (25, 25, 112))
+        elif self.status == "MAP_SELECTION":
+            self.screen.fill("magenta")
+            title = self.menu_font.render("FLY-IN GAME: choose your map", True, (25, 25, 112))
+        self.screen.blit(title, (450, 150))
         for b in self.buttons:
-            b.draw_button(self.screen)
+            mouse_pos = pygame.mouse.get_pos()
+            b.draw_button(self.screen, mouse_pos)
         pygame.display.flip()
 
     def set_labels(self, name):
