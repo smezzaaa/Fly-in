@@ -20,6 +20,4 @@ def fly_in(drones: Drone):
         d.create_new_path()
         #d.set_status()
         d.booking_hub()
-    for drone in drones:
-        print(drone.id, [(hub.name, turn) for hub, turn in drone.path])
     return simulation(drones)

@@ -3,10 +3,13 @@ from errors import ParseError, MapError
 from parser import MapGen
 from map import Map
 from fly_in import fly_in
-from gui import PygameMap
+from visualizer import PygameMap
+from menu import Menu
 
 def main():
-    path = "/home/smeza-ro/Desktop/Fly-in/maps/challenger/01_the_impossible_dream.txt"
+    chosen_map = Menu(1920, 1000)
+    chosen_map.run()
+    path = f"maps{chosen_map.map}.txt"
     try:
         pygame.init()
         mymap = MapGen(path).parser()

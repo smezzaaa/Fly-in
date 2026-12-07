@@ -69,9 +69,8 @@ class PygameMap:
             self.handle_events()
             for d, cat in self.cat_drone.items():
                 cat.update_cat(20, d.pos)
-            #self.update()
             self.draw()
-            clock.tick(60)    
+            clock.tick(60)
 
     def prepare_layout(self):
         hubs = self.game_map.hubs
@@ -110,18 +109,18 @@ class PygameMap:
                     self.update()
 
     def update(self):
-        #keys = pygame.key.get_pressed()
-        #if keys[pygame.K_KP_ENTER]:
         print(f"=== TURN {self.turn} ===")
         moves = self.simulation.get(self.turn, [])
         for d, h in moves:
-            print(f"D{d.id} - {h.name}")
             if h.zone == "restricted" and d.r_count == 0:
+                conn = h.get_connection(h.parent)
+                print(f"<D{d.id}>-<{conn.a.name}-{conn.b.name}>")
                 dx = (self.to_screen(h.coord)[0] - self.cat_drone[d].coord[0]) / 2
                 dy = (self.to_screen(h.coord)[1] - self.cat_drone[d].coord[1]) / 2
                 self.cat_drone[d].set_target((dx + self.cat_drone[d].coord[0], dy + self.cat_drone[d].coord[1]))
                 d.r_count += 1
             else:
+                print(f"<D{d.id}>-<{h.name}>")
                 self.cat_drone[d].set_target(self.to_screen(h.coord))
                 d.r_count = 0
         self.turn += 1

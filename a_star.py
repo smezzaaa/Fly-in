@@ -1,6 +1,12 @@
 from errors import ParseError
 from hubs import Hub, EndHub, StartHub
 
+#def delete_dead_ends(neighbours, hubs: Hub):
+#    for h in hubs:
+#        if len(h.connection) <= 1:
+#            if h in neighbours:
+#                neighbours.remove(h)
+#    return neighbours
 
 def get_distance(a: Hub, b: Hub) -> int:
     ax = a.coord[0]
@@ -24,6 +30,7 @@ def retrace_path(parents, end: tuple[Hub, int]) -> list[tuple[Hub, int]]:
     for (prev_hub, prev_t), (hub, t) in zip(raw, raw[1:]):
         if hub.zone == "restricted" and hub is not prev_hub:
             # mid-connection turns: target is already the restricted hub
+            hub.parent = prev_hub
             for mid_t in range(prev_t + 1, t):
                 path.append((hub, mid_t))
         path.append((hub, t))
@@ -38,7 +45,6 @@ def calculate_t(n, curr_t, curr):
 
 
 def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
-    #print("=== NEIGHBOURS ===")
     logged: list[tuple] = []
     seen: set[tuple] = set()
     g_costs = {(start, 0): 0}
@@ -70,7 +76,6 @@ def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
                 if connection.is_full_at(curr[1] + 1):
                     continue
             else:
-                #print(f"{n.name} is full at {next_t} = {n.is_full_at(next_t)}")
                 if n.is_full_at(next_t):
                     continue
 
