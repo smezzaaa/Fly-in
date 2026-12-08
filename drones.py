@@ -9,6 +9,7 @@ class Drone():
         self.pos = pos
         self.path = []
         self.r_count = 0
+        self.landed = False
 
     def booking_hub(self):
         for i, (curr, t) in enumerate(self.path):

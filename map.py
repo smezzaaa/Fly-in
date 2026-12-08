@@ -6,11 +6,13 @@ from drones import Drone
 
 class Map:
     def __init__(self,
+                 name,
                  nb_drones,
                  start,
                  end,
                  hubs,
                  connections):
+        self.name = name
         self.nb_drones = nb_drones
         self.drones = []
         self.start: StartHub = start

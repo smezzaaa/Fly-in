@@ -43,7 +43,8 @@ class PygameMap:
         self.width = width
         self.height = height
         self.running = True
-        self.turn = 1
+        self.turn = 0
+        self.turn_label = None
         self.screen = None
         self.font = pygame.font.SysFont(None, 24)
         self.cat = pygame.sprite.Group()
@@ -57,7 +58,10 @@ class PygameMap:
     def set_drone(self):
         for d in self.game_map.drones:
             scaled_coord = self.to_screen(self.game_map.start.coord)
-            one_cat = NyanCat(pygame.image.load("momo_drone.png"), scaled_coord)
+            if self.game_map.name == "/challenger/01_the_impossible_dream":
+                one_cat = NyanCat(pygame.image.load("momo_drone.png"), scaled_coord)
+            else:
+                one_cat = NyanCat(pygame.image.load("nyancat_drone.png"), scaled_coord)
             self.cat.add(one_cat)
             self.cat_drone[d] = one_cat
 
@@ -74,7 +78,7 @@ class PygameMap:
 
     def prepare_layout(self):
         hubs = self.game_map.hubs
-        if self.width <= 160 or self.height <= 160:
+        if self.width <= 160 or self.height <= 100:
             raise PygameError("Window is too small for the map margins.")
         xs = [hub.coord[0] for hub in hubs]
         ys = [hub.coord[1] for hub in hubs]
@@ -82,8 +86,8 @@ class PygameMap:
         self.min_y, self.max_y = min(ys), max(ys)
         map_width = max(self.max_x - self.min_x, 1)
         map_height = max(self.max_y - self.min_y, 1)
-        available_width = self.width - 2 * 160
-        available_height = self.height - 2 * 160
+        available_width = self.width - 2 * 80
+        available_height = self.height - 2 * 50
         self.scale = min(
             available_width / map_width,
             available_height / map_height,
@@ -109,8 +113,11 @@ class PygameMap:
                     self.update()
 
     def update(self):
-        print(f"=== TURN {self.turn} ===")
-        moves = self.simulation.get(self.turn, [])
+        if self.all_landed():
+            return
+        current_turn = self.turn + 1
+        print(f"=== TURN {current_turn} ===")
+        moves = self.simulation.get(current_turn, [])
         for d, h in moves:
             if h.zone == "restricted" and d.r_count == 0:
                 conn = h.get_connection(h.parent)
@@ -123,10 +130,14 @@ class PygameMap:
                 print(f"<D{d.id}>-<{h.name}>")
                 self.cat_drone[d].set_target(self.to_screen(h.coord))
                 d.r_count = 0
-        self.turn += 1
+            if h is self.game_map.end:
+                d.landed = True
+        self.turn = current_turn
 
     def draw(self):
         self.screen.fill((25,30,40))
+        self.turn_label = self.font.render(f"TURN : {self.turn}", False, (255, 255, 255))
+        self.screen.blit(self.turn_label, (1500, 900))
         for c in self.game_map.connections:
             a = self.to_screen(c.a.coord)
             b = self.to_screen(c.b.coord)
@@ -140,3 +151,9 @@ class PygameMap:
             self.screen.blit(label, (pos[0] - 25, pos[1] + 28))
         self.cat.draw(self.screen)
         pygame.display.flip()
+
+    def all_landed(self):
+        for d in self.game_map.drones:
+            if not d.landed:
+                return False
+        return True

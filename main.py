@@ -1,5 +1,5 @@
 import pygame
-from errors import ParseError, MapError
+from errors import ParseError, MapError, PygameError
 from parser import MapGen
 from map import Map
 from fly_in import fly_in
@@ -12,12 +12,14 @@ def main():
     path = f"maps{chosen_map.map}.txt"
     try:
         pygame.init()
-        mymap = MapGen(path).parser()
+        mymap = MapGen(path, chosen_map.map).parser()
         mymap.create_drones()
         simulation = fly_in(mymap.drones)
         visualizer = PygameMap(mymap, simulation, 1920, 1000)
         visualizer.run()
     except ParseError as e:
+        print(f"{e}")
+    except PygameError as e:
         print(f"{e}")
     except MapError as e:
         print(f"{e}")

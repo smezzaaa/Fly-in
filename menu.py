@@ -17,8 +17,8 @@ class Button:
             pygame.draw.rect(screen, (0, 255, 255), self.shape)
         pygame.draw.rect(screen, self.color, self.shape, 5)
         cap_name = self.name.upper()
-        label = self.font.render(f"{cap_name}", True, (25, 25, 112))
-        screen.blit(label, (self.x + 60, self.y + 18))
+        label = self.font.render(f"{cap_name}", False, (25, 25, 112))
+        screen.blit(label, (self.x + 10, self.y + 18))
 
 
 class Menu:
@@ -75,10 +75,11 @@ class Menu:
         if self.status == "HOME":
             self.screen.fill("gold")
             title = self.menu_font.render("FLY-IN GAME: choose your level", True, (25, 25, 112))
+            self.screen.blit(title, (450, 150))
         elif self.status == "MAP_SELECTION":
             self.screen.fill("magenta")
             title = self.menu_font.render("FLY-IN GAME: choose your map", True, (25, 25, 112))
-        self.screen.blit(title, (450, 150))
+            self.screen.blit(title, (450, 150))
         for b in self.buttons:
             mouse_pos = pygame.mouse.get_pos()
             b.draw_button(self.screen, mouse_pos)

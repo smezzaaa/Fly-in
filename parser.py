@@ -4,8 +4,9 @@ from hubs import Hub, EndHub, StartHub
 from map import Map
 
 class MapGen:
-    def __init__(self, path):
+    def __init__(self, path, name):
         self.path = path
+        self.name = name
         self.nb = []
         self.start = []
         self.end = []
@@ -217,7 +218,8 @@ class MapGen:
     def create_map(self):
         nb_map = self.nb[0]
         start_map = self.start[0]
-        mymap = Map(self.nb[0],
+        mymap = Map(self.name,
+                 self.nb[0],
                  self.start[0],
                  self.end[0],
                  self.hubs,
