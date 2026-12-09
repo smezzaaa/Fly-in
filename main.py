@@ -6,10 +6,15 @@ from fly_in import fly_in
 from visualizer import PygameMap
 from menu import Menu
 
+RED = "\033[31m"
+RESET = "\033[0m"
+
 
 def main() -> None:
     chosen_map: Menu = Menu(1920, 1000)
     chosen_map.run()
+    if not chosen_map.map:
+        raise MapError("no map found")
     path = f"maps{chosen_map.map}.txt"
     try:
         pygame.init()
@@ -19,15 +24,15 @@ def main() -> None:
         visualizer: PygameMap = PygameMap(mymap, simulation, 1920, 1000)
         visualizer.run()
     except ParseError as e:
-        print(f"{e}")
+        print(f"{RED}[ERROR] {e}{RESET}")
     except PygameError as e:
-        print(f"{e}")
+        print(f"{RED}[ERROR] {e}{RESET}")
     except MapError as e:
-        print(f"{e}")
+        print(f"{RED}[ERROR] {e}{RESET}")
     except ValueError as e:
-        print(f"{e}")
+        print(f"{RED}[ERROR] {e}{RESET}")
     except FileNotFoundError as e:
-        print(f"{e}")
+        print(f"{RED}[ERROR] {e}{RESET}")
 
 
 if __name__ == "__main__":

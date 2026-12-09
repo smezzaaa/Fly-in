@@ -6,6 +6,9 @@ from typing import Any
 import math
 from pygame import Rect
 
+GREEN = "\033[32m"
+RESET = "\033[0m"
+
 
 class NyanCat(pygame.sprite.Sprite):
     def __init__(self, image: Any, coord: tuple):
@@ -83,7 +86,7 @@ class PygameMap:
     def prepare_layout(self):
         hubs = self.game_map.hubs
         if self.width <= 160 or self.height <= 160:
-            raise PygameError("Window is too small for the map margins.")
+            raise PygameError("Window is too small for the map margins")
         xs = [hub.coord[0] for hub in hubs]
         ys = [hub.coord[1] for hub in hubs]
         self.min_x, self.max_x = min(xs), max(xs)
@@ -123,12 +126,12 @@ class PygameMap:
         if self.all_landed():
             return
         current_turn = self.turn + 1
-        print(f"=== TURN {current_turn} ===")
+        print(f"{GREEN}=== TURN {current_turn} ==={RESET}")
         moves = self.simulation.get(current_turn, [])
         for d, h in moves:
             if h.zone == "restricted" and d.r_count == 0:
                 conn = h.get_connection(h.parent)
-                print(f"<D{d.id}>-<{conn.a.name}-{conn.b.name}>")
+                print(f"{GREEN}<D{d.id}>-<{conn.a.name}-{conn.b.name}>{RESET}")
                 dx = (self.to_screen(h.coord)[0]
                       - self.cat_drone[d].coord[0]) / 2
                 dy = (self.to_screen(h.coord)[1]
@@ -138,7 +141,7 @@ class PygameMap:
                                              dy + self.cat_drone[d].coord[1]))
                 d.r_count += 1
             else:
-                print(f"<D{d.id}>-<{h.name}>")
+                print(f"{GREEN}<D{d.id}>-<{h.name}>{RESET}")
                 self.cat_drone[d].set_target(self.to_screen(h.coord))
                 d.r_count = 0
             if h is self.game_map.end:
