@@ -1,27 +1,33 @@
-"""Hub models and metadata validation."""
-
 from errors import ParseError, MapError
+from typing import Any
 
-HUB_KEYS = {"zone", "color", "max_drones"}
-ZONE_KEYS = {"normal", "blocked", "restricted", "priority"}
-#COLOR_KEYS = {"crimson", "violet", "rainbow", "darkred", "maroon", "black", "green", "blue", "white", "red", "yellow", "orange", "cyan", "purple", "brown", "lime", "magenta", "gold"}
+HUB_KEYS = {
+            "zone",
+            "color",
+            "max_drones"}
+
+ZONE_KEYS = {
+            "normal",
+            "blocked",
+            "restricted",
+            "priority"}
 
 
 class Hub:
-    def __init__(self, name, coord, data=None):
-        self.name = name
-        self.coord = coord
-        self.color = "yellow"
-        self.zone = "normal"
-        self.max_c = 1
-        self.data = data or []
-        self.connection = set()
-        self.n_hubs = set()
-        self.t_cost = 1.0
-        self.h_cost = float("inf")
-        self.g_cost = 0.0
-        self.blocked = False
-        self.parent = None
+    def __init__(self, name: str, coord: tuple, data=None):
+        self.name: str = name
+        self.coord: tuple = coord
+        self.color: str = "cyan"
+        self.zone: str = "normal"
+        self.max_c: float = 1.0
+        self.data: Any = data or []
+        self.connection: set[Any] = set()
+        self.n_hubs: set[Hub] = set()
+        self.t_cost: float = 1.0
+        self.h_cost: float = float("inf")
+        self.g_cost: float = 0.0
+        self.blocked: bool = False
+        self.parent: Any = None
         self.status: dict[int, int] = {}
 
     def validate_metadata(self, msg, unlimited_capacity=False):
@@ -36,7 +42,6 @@ class Hub:
                 raise ParseError(f"{msg}: invalid zone type")
             elif key == "color" and not value.isalpha():
                 raise ParseError(f"{msg}: invalid color type")
-            # Capacity metadata on start/end is explicitly ignored, including its value.
             if key == "max_drones" and not unlimited_capacity:
                 try:
                     capacity = int(value)
@@ -45,7 +50,8 @@ class Hub:
                         f"{msg}: max_drones must be a positive integer"
                     ) from error
                 if capacity <= 0:
-                    raise ParseError(f"{msg}: max_drones must be a positive integer")
+                    raise ParseError(f"{msg}: max_drones"
+                                     " must be a positive integer")
 
     def extract_metadata(self, unlimited_capacity=False):
         for key, value in self.data:
@@ -60,7 +66,8 @@ class Hub:
 
     def connect_to(self, msg, n, connection):
         if self.name == n.name:
-            raise ParseError(f"{msg} invalid connection: expected 2 different names")
+            raise ParseError(f"{msg} invalid connection:"
+                             " expected 2 different names")
         if self.blocked or n.blocked:
             return
         self.n_hubs.add(n)
@@ -90,11 +97,11 @@ class Hub:
 
 
 class StartHub(Hub):
-    def __init__(self, name, coord, data=None):
+    def __init__(self, name: str, coord: tuple, data=None):
         super().__init__(name, coord, data)
-        self.max_c = float("inf")
+        self.max_c: float = float("inf")
 
-    def check_data(self, msg):
+    def check_data(self, msg: str):
         self.validate_metadata(msg, unlimited_capacity=True)
 
     def extract_data(self):
@@ -102,11 +109,11 @@ class StartHub(Hub):
 
 
 class EndHub(Hub):
-    def __init__(self, name, coord, data=None):
+    def __init__(self, name: str, coord: tuple, data=None):
         super().__init__(name, coord, data)
-        self.max_c = float("inf")
+        self.max_c: float = float("inf")
 
-    def check_data(self, msg):
+    def check_data(self, msg: str):
         self.validate_metadata(msg, unlimited_capacity=True)
 
     def extract_data(self):

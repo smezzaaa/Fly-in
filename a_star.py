@@ -1,12 +1,6 @@
-from errors import ParseError
 from hubs import Hub, EndHub, StartHub
+from typing import Any
 
-#def delete_dead_ends(neighbours, hubs: Hub):
-#    for h in hubs:
-#        if len(h.connection) <= 1:
-#            if h in neighbours:
-#                neighbours.remove(h)
-#    return neighbours
 
 def get_distance(a: Hub, b: Hub) -> int:
     ax = a.coord[0]
@@ -18,7 +12,8 @@ def get_distance(a: Hub, b: Hub) -> int:
     return (dst_x + dst_y)
 
 
-def retrace_path(parents, end: tuple[Hub, int]) -> list[tuple[Hub, int]]:
+def retrace_path(parents: dict[tuple, tuple],
+                 end: tuple[Hub, int]) -> list[tuple[Hub, int]]:
     raw: list[tuple[Hub, int]] = []
     curr = end
     while curr is not None:
@@ -37,18 +32,18 @@ def retrace_path(parents, end: tuple[Hub, int]) -> list[tuple[Hub, int]]:
     return path
 
 
-def calculate_t(n, curr_t, curr):
+def calculate_t(n: Hub, curr_t: int, curr: Hub) -> int:
     if n.zone == "restricted" and curr is not n:
         return curr_t + 2
     else:
         return curr_t + 1
 
 
-def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
+def a_star(start: StartHub, end: EndHub) -> list[tuple]:
     logged: list[tuple] = []
     seen: set[tuple] = set()
     g_costs = {(start, 0): 0}
-    parents: dict[tuple, tuple] = {(start, 0): None}
+    parents: dict[tuple, Any] = {(start, 0): None}
     logged.append((start, 0))
     start.h_cost = get_distance(start, end)
 
@@ -58,7 +53,7 @@ def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
             x_cost = x[0].get_cost(g_costs, x[1])
             curr_cost = curr[0].get_cost(g_costs, curr[1])
             if (x_cost < curr_cost) or \
-                ((x_cost == curr_cost) and (x[0].h_cost < curr[0].h_cost)):
+                    ((x_cost == curr_cost) and (x[0].h_cost < curr[0].h_cost)):
                 curr = x
         logged.remove(curr)
         seen.add(curr)
@@ -78,7 +73,6 @@ def a_star(start: StartHub, end: EndHub, d) -> list[(Hub, int)]:
             else:
                 if n.is_full_at(next_t):
                     continue
-
             move_cost = next_t - curr[1]
             temp_path = g_costs[curr] + move_cost
             previous_cost = g_costs.get(next_state, float("inf"))

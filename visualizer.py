@@ -1,21 +1,21 @@
 from map import Map
-from connections import Connection
-from hubs import Hub
 from drones import Drone
 from errors import PygameError
 import pygame
 from typing import Any
 import math
+from pygame import Rect
+
 
 class NyanCat(pygame.sprite.Sprite):
-    def __init__(self, image, coord):
+    def __init__(self, image: Any, coord: tuple):
         super().__init__()
-        self.image = image
-        self.coord = coord
-        self.turn = 0
-        self.rect: pygame.rect.Rect = self.image.get_rect()
+        self.image: Any = image
+        self.coord: tuple = coord
+        self.turn: int = 0
+        self.rect: Rect = self.image.get_rect()
         self.rect.center = (int(coord[0]), int(coord[1]))
-        self.target = (coord[0], coord[1])
+        self.target: tuple = (coord[0], coord[1])
 
     def set_target(self, pos):
         self.target = (float(pos[0]), float(pos[1]))
@@ -23,7 +23,7 @@ class NyanCat(pygame.sprite.Sprite):
     def get_coord(self):
         return self.coord
 
-    def update_cat(self, speed, hub):
+    def update_cat(self, speed):
         dx = self.target[0] - self.coord[0]
         dy = self.target[1] - self.coord[1]
         distance = math.hypot(dx, dy)
@@ -36,32 +36,36 @@ class NyanCat(pygame.sprite.Sprite):
             self.coord = self.target
         self.rect.center = (int(self.coord[0]), int(self.coord[1]))
 
+
 class PygameMap:
-    def __init__(self, game_map, simulation, width, height):
+    def __init__(self, game_map: Map, simulation: dict[int, tuple],
+                 width: int, height: int):
         self.game_map: Map = game_map
-        self.simulation: dict[int, list] = simulation
-        self.width = width
-        self.height = height
-        self.running = True
-        self.turn = 0
-        self.turn_label = None
-        self.screen = None
-        self.font = pygame.font.SysFont(None, 24)
-        self.cat = pygame.sprite.Group()
-        self.cat_drone = {}
-        self.scale = 0
-        self.offset_x = 0
-        self.offset_y = 0
-        self.max_x = 0
-        self.min_y = 0
+        self.simulation: dict[int, tuple] = simulation
+        self.width: int = width
+        self.height: int = height
+        self.running: bool = True
+        self.turn: int = 0
+        self.turn_label: Any = None
+        self.screen: Any = None
+        self.font: pygame.font.Font = pygame.font.SysFont("impact", 24)
+        self.cat: pygame.sprite.Group = pygame.sprite.Group()
+        self.cat_drone: dict[Drone, NyanCat] = {}
+        self.scale: float = 0.0
+        self.offset_x: float = 0.0
+        self.offset_y: float = 0.0
+        self.max_x: float = 0.0
+        self.min_y: float = 0.0
 
     def set_drone(self):
         for d in self.game_map.drones:
             scaled_coord = self.to_screen(self.game_map.start.coord)
             if self.game_map.name == "/challenger/01_the_impossible_dream":
-                one_cat = NyanCat(pygame.image.load("momo_drone.png"), scaled_coord)
+                one_cat = NyanCat(pygame.image.load("momo_drone.png"),
+                                  scaled_coord)
             else:
-                one_cat = NyanCat(pygame.image.load("nyancat_drone.png"), scaled_coord)
+                one_cat = NyanCat(pygame.image.load("nyancat_drone.png"),
+                                  scaled_coord)
             self.cat.add(one_cat)
             self.cat_drone[d] = one_cat
 
@@ -72,13 +76,13 @@ class PygameMap:
         while self.running:
             self.handle_events()
             for d, cat in self.cat_drone.items():
-                cat.update_cat(20, d.pos)
+                cat.update_cat(20)
             self.draw()
             clock.tick(60)
 
     def prepare_layout(self):
         hubs = self.game_map.hubs
-        if self.width <= 160 or self.height <= 100:
+        if self.width <= 160 or self.height <= 160:
             raise PygameError("Window is too small for the map margins.")
         xs = [hub.coord[0] for hub in hubs]
         ys = [hub.coord[1] for hub in hubs]
@@ -86,8 +90,8 @@ class PygameMap:
         self.min_y, self.max_y = min(ys), max(ys)
         map_width = max(self.max_x - self.min_x, 1)
         map_height = max(self.max_y - self.min_y, 1)
-        available_width = self.width - 2 * 80
-        available_height = self.height - 2 * 50
+        available_width = self.width - 2 * 160
+        available_height = self.height - 2 * 160
         self.scale = min(
             available_width / map_width,
             available_height / map_height,
@@ -98,10 +102,13 @@ class PygameMap:
         self.offset_y = (self.height - drawn_height) / 2
         self.set_drone()
 
-    def to_screen(self, coord):
+    def to_screen(self, coord: tuple) -> tuple:
         x, y = coord
         screen_x = self.offset_x + (x - self.min_x) * self.scale
-        screen_y = self.offset_y + (self.max_y - y) * self.scale
+        if self.game_map.name == "/challenger/01_the_impossible_dream":
+            screen_y = self.offset_y + (self.max_y - y) * 100
+        else:
+            screen_y = self.offset_y + (self.max_y - y) * self.scale
         return round(screen_x), round(screen_y)
 
     def handle_events(self):
@@ -122,9 +129,13 @@ class PygameMap:
             if h.zone == "restricted" and d.r_count == 0:
                 conn = h.get_connection(h.parent)
                 print(f"<D{d.id}>-<{conn.a.name}-{conn.b.name}>")
-                dx = (self.to_screen(h.coord)[0] - self.cat_drone[d].coord[0]) / 2
-                dy = (self.to_screen(h.coord)[1] - self.cat_drone[d].coord[1]) / 2
-                self.cat_drone[d].set_target((dx + self.cat_drone[d].coord[0], dy + self.cat_drone[d].coord[1]))
+                dx = (self.to_screen(h.coord)[0]
+                      - self.cat_drone[d].coord[0]) / 2
+                dy = (self.to_screen(h.coord)[1]
+                      - self.cat_drone[d].coord[1]) / 2
+                self.cat_drone[d].set_target(
+                                            (dx + self.cat_drone[d].coord[0],
+                                             dy + self.cat_drone[d].coord[1]))
                 d.r_count += 1
             else:
                 print(f"<D{d.id}>-<{h.name}>")
@@ -135,19 +146,21 @@ class PygameMap:
         self.turn = current_turn
 
     def draw(self):
-        self.screen.fill((25,30,40))
-        self.turn_label = self.font.render(f"TURN : {self.turn}", False, (255, 255, 255))
+        self.screen.fill((25, 30, 40))
+        self.turn_label = self.font.render(f"TURN : {self.turn}",
+                                           False, (255, 255, 255))
         self.screen.blit(self.turn_label, (1500, 900))
         for c in self.game_map.connections:
             a = self.to_screen(c.a.coord)
             b = self.to_screen(c.b.coord)
-            pygame.draw.line(self.screen, (120,130,145), a, b, 4)
+            pygame.draw.line(self.screen, (120, 130, 145), a, b, 4)
         for h in self.game_map.hubs:
             pos = self.to_screen(h.coord)
             if h.color == "rainbow":
                 h.color = "white"
             pygame.draw.circle(self.screen, h.color, pos, 22)
-            label = self.font.render(f"{h.name} - {h.max_c}", True, (255, 255, 255))
+            label = self.font.render(f"{h.name} - {h.max_c}",
+                                     True, (255, 255, 255))
             self.screen.blit(label, (pos[0] - 25, pos[1] + 28))
         self.cat.draw(self.screen)
         pygame.display.flip()

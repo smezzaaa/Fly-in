@@ -1,15 +1,17 @@
 from a_star import a_star
 from errors import MapError
+from hubs import Hub, StartHub, EndHub
+
 
 class Drone():
-    def __init__(self, start, goal, id, pos):
-        self.start = start
-        self.goal = goal
-        self.id = id
-        self.pos = pos
-        self.path = []
-        self.r_count = 0
-        self.landed = False
+    def __init__(self, start: StartHub, goal: EndHub, id: int, pos: Hub):
+        self.start: StartHub = start
+        self.goal: EndHub = goal
+        self.id: int = id
+        self.pos: Hub = pos
+        self.path: list = []
+        self.r_count: int = 0
+        self.landed: bool = False
 
     def booking_hub(self):
         for i, (curr, t) in enumerate(self.path):
@@ -22,15 +24,9 @@ class Drone():
                 curr.book(t)
 
     def create_new_path(self):
-        self.path = a_star(self.start, self.goal, self)
+        self.path = a_star(self.start, self.goal)
         if not self.path:
             raise MapError("no path has been found")
-        #print(f"=== DRONE {self.id} ===")
-        #for ht in self.path:
-        #    print(f"in {ht[0].name} at turn {ht[1]}") # memo: in a_star {hub:turn} in status {turn:hub}
-
-    def move_to(self, hub, t):
-        self.status[t] = hub
 
     def has_landed(self):
         if self.pos == self.goal:

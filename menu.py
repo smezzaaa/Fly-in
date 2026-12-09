@@ -1,18 +1,27 @@
 import pygame
-from errors import PygameError
+from pygame import Rect, Surface
+from typing import Any
 
-MAP_LEVEL = {"easy", "medium", "hard", "challenger"}
+MAP_LEVEL = {
+            "easy",
+            "medium",
+            "hard",
+            "challenger"}
+
 
 class Button:
-    def __init__(self, name, x, y):
-        self.name = name
-        self.x = x
-        self.y = y
-        self.color = "midnightblue"
-        self.shape = pygame.Rect(x, y, 640, 75)
-        self.font = pygame.font.SysFont(None, 70)
+    def __init__(self, name: str, x: float, y: float):
+        self.name: str = name
+        self.x: float = x
+        self.y: float = y
+        self.color: str = "midnightblue"
+        self.shape: Rect = pygame.Rect(x, y, 640, 75)
+        if name == "01_the_impossible_dream":
+            self.font: pygame.font.Font = pygame.font.SysFont("impact", 60)
+        else:
+            self.font = pygame.font.SysFont("impact", 70)
 
-    def draw_button(self, screen, mouse_pos):
+    def draw_button(self, screen: Surface, mouse_pos: tuple):
         if self.shape.collidepoint(mouse_pos):
             pygame.draw.rect(screen, (0, 255, 255), self.shape)
         pygame.draw.rect(screen, self.color, self.shape, 5)
@@ -22,16 +31,16 @@ class Button:
 
 
 class Menu:
-    def __init__(self, width, height):
-        self.width = width
-        self.height = height
-        self.running = True
-        self.map = ""
-        self.screen = None
-        self.status = "HOME"
-        self.buttons = []
-        self.labels = ["easy", "medium", "hard", "challenger"]
-        self.menu_font = None
+    def __init__(self, width: int, height: int):
+        self.width: int = width
+        self.height: int = height
+        self.running: bool = True
+        self.map: str = ""
+        self.screen: Any = None
+        self.status: str = "HOME"
+        self.buttons: list[Button] = []
+        self.labels: list[str] = ["easy", "medium", "hard", "challenger"]
+        self.menu_font: Any = None
 
     def run(self):
         pygame.init()
@@ -46,8 +55,8 @@ class Menu:
     def prepare_layout(self):
         i = 0
         self.menu_font = pygame.font.SysFont("impact", 100, True)
-        for l in self.labels:
-            new_button = Button(l, (self.width / 3), (self.height / 3) + i)
+        for x in self.labels:
+            new_button = Button(x, (self.width / 3), (self.height / 3) + i)
             self.buttons.append(new_button)
             i += 88
 
@@ -74,29 +83,34 @@ class Menu:
     def draw(self):
         if self.status == "HOME":
             self.screen.fill("gold")
-            title = self.menu_font.render("FLY-IN GAME: choose your level", True, (25, 25, 112))
+            title = self.menu_font.render("FLY-IN GAME:"
+                                          " choose your level",
+                                          True, (25, 25, 112))
             self.screen.blit(title, (450, 150))
         elif self.status == "MAP_SELECTION":
             self.screen.fill("magenta")
-            title = self.menu_font.render("FLY-IN GAME: choose your map", True, (25, 25, 112))
+            title = self.menu_font.render("FLY-IN GAME:"
+                                          " choose your map",
+                                          True, (25, 25, 112))
             self.screen.blit(title, (450, 150))
         for b in self.buttons:
             mouse_pos = pygame.mouse.get_pos()
             b.draw_button(self.screen, mouse_pos)
         pygame.display.flip()
 
-    def set_labels(self, name):
-        if name == "easy":
+    def set_labels(self, level):
+        self.labels.clear()
+        if level == "easy":
             self.labels = ["01_linear_path",
                            "02_simple_fork",
                            "03_basic_capacity"]
-        elif name == "medium":
+        elif level == "medium":
             self.labels = ["01_dead_end_trap",
-                            "02_circular_loop",
-                            "03_priority_puzzle"]
-        elif name == "hard":
+                           "02_circular_loop",
+                           "03_priority_puzzle"]
+        elif level == "hard":
             self.labels = ["01_maze_nightmare",
-                            "02_capacity_hell",
-                            "03_ultimate_challenge"]
-        elif name == "challenger":
+                           "02_capacity_hell",
+                           "03_ultimate_challenge"]
+        elif level == "challenger":
             self.labels = ["01_the_impossible_dream"]

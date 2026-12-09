@@ -3,18 +3,19 @@ from errors import ParseError
 from hubs import Hub, EndHub, StartHub
 from map import Map
 
-class MapGen:
-    def __init__(self, path, name):
-        self.path = path
-        self.name = name
-        self.nb = []
-        self.start = []
-        self.end = []
-        self.hubs = []
-        self.hubs_name = []
-        self.connections = []
 
-    def parser(self):
+class MapGen:
+    def __init__(self, path: str, name: str):
+        self.path: str = path
+        self.name: str = name
+        self.nb: list[int] = []
+        self.start: list[StartHub] = []
+        self.end: list[EndHub] = []
+        self.hubs: list[Hub] = []
+        self.hubs_name: list[str] = []
+        self.connections: list[Connection] = []
+
+    def parser(self) -> Map:
         pos = 0
         n = 0
         with open(self.path, "r") as f:
@@ -36,39 +37,42 @@ class MapGen:
                     self.set_connection(pos, line, f"line {n}, <connection>")
                 else:
                     raise ParseError(f"line {n}, unknown item in map")
-        if (not self.nb or not self.start or not self.end
-             or not self.hubs or not self.connections):
+        if not (self.nb or self.start or self.end or
+                self.hubs or self.connections):
             raise ParseError("missing map item:"
-                            " expected <nb_drones> <start_hub>"
-                            " <end_hub> <hub> <connection>")
+                             " expected <nb_drones> <start_hub>"
+                             " <end_hub> <hub> <connection>")
         self.check_repetition("Repetition error:")
         self.check_coord("Repetition error:")
         return self.create_map()
 
-    def set_nbdrones(self, p, l, i):
+    def set_nbdrones(self, p: int, line: str, i: int):
         if p != 0:
             raise ParseError(f"line {i}, <nb_drones> must be declared first")
-        n = l.split(":")[1]
+        n = line.split(":")[1]
         try:
-            n = int(n)
+            new_n = int(n)
         except ValueError as e:
             raise ValueError(f"line {i} : {e}")
-        self.nb.append(n)
+        self.nb.append(new_n)
         if len(self.nb) > 1:
             raise ParseError(f"line {i}, <nb_drones> repetition found")
-        if n <= 0:
+        if new_n <= 0:
             raise ParseError(f"line {i}, <nb_drones> invalid number of drones")
 
-    def set_start(self, p, l, msg):
+    def set_start(self, p: int, line: str, msg: str):
         if p != 1:
             raise ParseError(f"{msg} in wrong position:"
-                            " expected order <nb_drones> <hubs> <connections>")
+                             " expected order <nb_drones>"
+                             " <hubs> <connections>")
         metadata = []
-        info = l.split(":")[1]
-        info = info.strip()
-        info = info.split()
+        lines = line.split(":")
+        parsed = lines[1]
+        parsed = parsed.strip()
+        info = parsed.split()
         if len(info) < 3:
-            raise ParseError(f"{msg} incomplete: expected name and two coordinates")
+            raise ParseError(f"{msg} incomplete:"
+                             " expected name and two coordinates")
         name = info[0]
         if name.find("-") != -1:
             raise ParseError(f"{msg} invalid name: '-' are forbidden")
@@ -89,16 +93,19 @@ class MapGen:
         if len(self.start) > 1:
             raise ParseError(f"{msg} repetition found: expected one start_hub")
 
-    def set_end(self, p, l, msg):
+    def set_end(self, p: int, line: str, msg: str):
         if p != 1:
             raise ParseError(f"{msg} in wrong position:"
-                            " expected order <nb_drones> <hubs> <connections>")
+                             " expected order <nb_drones>"
+                             " <hubs> <connections>")
         metadata = []
-        info = l.split(":")[1]
+        lines = line.split(":")
+        parsed = lines[1]
+        parsed = parsed.strip()
+        info = parsed.split()
         if len(info) < 3:
-            raise ParseError(f"{msg} incomplete: expected name and two coordinates")
-        info = info.strip()
-        info = info.split()
+            raise ParseError(f"{msg} incomplete:"
+                             " expected name and two coordinates")
         name = info[0]
         if name.find("-") != -1:
             raise ParseError(f"{msg} invalid name: '-' are forbidden")
@@ -117,18 +124,22 @@ class MapGen:
         self.hubs.append(end)
         self.hubs_name.append(end.name)
         if len(self.end) > 1:
-            raise ParseError(f"{msg} repetition found: expected one <end_hub>")
+            raise ParseError(f"{msg} repetition found:"
+                             " expected one <end_hub>")
 
-    def set_hub(self, p, l, msg):
+    def set_hub(self, p: int, line: str, msg: str):
         if p != 1:
             raise ParseError(f"{msg} in wrong position:"
-                            " expected order <nb_drones> <hubs> <connections>")
+                             " expected order <nb_drones>"
+                             " <hubs> <connections>")
         metadata = []
-        info = l.split(":")[1]
-        info = info.strip()
-        info = info.split()
+        lines = line.split(":")
+        parsed = lines[1]
+        parsed = parsed.strip()
+        info = parsed.split()
         if len(info) < 3:
-            raise ParseError(f"{msg} incomplete: expected name and two coordinates")
+            raise ParseError(f"{msg} incomplete:"
+                             " expected name and two coordinates")
         name = info[0]
         if name.find("-") != -1:
             raise ParseError(f"{msg} invalid name: '-' are forbidden")
@@ -146,21 +157,24 @@ class MapGen:
         self.hubs.append(hub)
         self.hubs_name.append(hub.name)
 
-    def set_connection(self, p, l, msg):
+    def set_connection(self, p: int, line: str, msg: str):
         if p != 2:
             raise ParseError(f"{msg} in wrong position:"
-                            " expected order <nb_drones> <hubs> <connections>")
+                             " expected order <nb_drones>"
+                             " <hubs> <connections>")
         if not (self.end and self.start):
             raise ParseError(f"{msg} missing start and/or end in map")
         metadata = []
-        info = l.split(":")[1]
-        info = info.strip()
-        info = info.split()
+        lines = line.split(":")
+        parsed = lines[1]
+        parsed = parsed.strip()
+        info = parsed.split()
         if not info:
             raise ParseError(f"{msg} incomplete: expected name")
         name = info[0].split("-")
         if len(name) != 2:
-            raise ParseError(f"{msg} invalid name: expected syntax <name1>-<name2>")
+            raise ParseError(f"{msg} invalid name:"
+                             " expected syntax <name1>-<name2>")
         if not (name[0] in self.hubs_name and name[1] in self.hubs_name):
             raise ParseError(f"{msg} invalid name: expected hubs names")
         if len(info) > 1:
@@ -175,61 +189,59 @@ class MapGen:
         connection.extract_data()
         self.connections.append(connection)
 
-    def h_metadata_parser(self, data, msg):
+    def h_metadata_parser(self, data: str, msg: str) -> list[list]:
         parsed = []
         data = data.strip()
         fb = data.find("[")
         sb = data.find("]")
         if fb == -1 and sb == -1:
             raise ParseError(f"{msg} invalid metadata syntax:"
-                            " expected '[]'")
+                             " expected '[]'")
         if not (data.startswith("[") and data.endswith("]")):
             raise ParseError(f"{msg} invalid metadata syntax:"
-                            " found data out of brackets")
+                             " found data out of brackets")
         data = data.strip("[]")
-        data = data.split()
-        for x in data:
+        no_space = data.split()
+        for x in no_space:
             k_v = x.split("=")
             if len(k_v) != 2:
                 raise ParseError(f"{msg} invalid metadata syntax:"
-                                " expected <HUB_KEYS>=<VALUE>")
+                                 " expected <HUB_KEYS>=<VALUE>")
             parsed.append(k_v)
         return parsed
 
-    def c_metadata_parser(self, data, msg):
+    def c_metadata_parser(self, data: str, msg: str) -> list[list]:
         parsed = []
         data = data.strip()
         fb = data.find("[")
         sb = data.find("]")
         if fb == -1 or sb == -1:
             raise ParseError(f"{msg} invalid metadata syntax:"
-                            " expected '[]'")
+                             " expected '[]'")
         if not (data.startswith("[") or data.endswith("]")):
             raise ParseError(f"{msg} invalid metadata syntax:"
-                            " found data out of brackets")
+                             " found data out of brackets")
         data = data.strip("[]")
         k_v = data.split("=")
         if len(k_v) != 2:
             raise ParseError(f"{msg} invalid metadata syntax:"
-                            " expected <CONNECTION_KEYS>=<VALUE>")
+                             " expected <CONNECTION_KEYS>=<VALUE>")
         parsed.append(k_v)
         return parsed
 
-    def create_map(self):
-        nb_map = self.nb[0]
-        start_map = self.start[0]
+    def create_map(self) -> Map:
         mymap = Map(self.name,
-                 self.nb[0],
-                 self.start[0],
-                 self.end[0],
-                 self.hubs,
-                 self.connections)
+                    self.nb[0],
+                    self.start[0],
+                    self.end[0],
+                    self.hubs,
+                    self.connections)
         for c in self.connections:
             c.a.connect_to("<connections>", c.b, c)
         mymap.initialize_hub_cost()
         return mymap
 
-    def check_coord(self, msg):
+    def check_coord(self, msg: str):
         seen = set()
         for h in self.hubs:
             if h.coord in seen:
@@ -237,7 +249,7 @@ class MapGen:
             else:
                 seen.add(h.coord)
 
-    def check_repetition(self, msg):
+    def check_repetition(self, msg: str):
         seen_h = set()
         seen_c = set()
         for n in self.hubs_name:
@@ -249,5 +261,5 @@ class MapGen:
             pair = frozenset((c.a, c.b))
             if pair in seen_c:
                 raise ParseError(f"{msg} found same names"
-                                f" {c.a}-{c.b} for connections")
+                                 f" {c.a}-{c.b} for connections")
             seen_c.add(pair)

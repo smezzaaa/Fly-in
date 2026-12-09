@@ -6,16 +6,17 @@ from fly_in import fly_in
 from visualizer import PygameMap
 from menu import Menu
 
-def main():
-    chosen_map = Menu(1920, 1000)
+
+def main() -> None:
+    chosen_map: Menu = Menu(1920, 1000)
     chosen_map.run()
     path = f"maps{chosen_map.map}.txt"
     try:
         pygame.init()
-        mymap = MapGen(path, chosen_map.map).parser()
+        mymap: Map = MapGen(path, chosen_map.map).parser()
         mymap.create_drones()
         simulation = fly_in(mymap.drones)
-        visualizer = PygameMap(mymap, simulation, 1920, 1000)
+        visualizer: PygameMap = PygameMap(mymap, simulation, 1920, 1000)
         visualizer.run()
     except ParseError as e:
         print(f"{e}")
