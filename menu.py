@@ -21,7 +21,7 @@ class Button:
         else:
             self.font = pygame.font.SysFont("impact", 70)
 
-    def draw_button(self, screen: Surface, mouse_pos: tuple):
+    def draw_button(self, screen: Surface, mouse_pos: tuple) -> None:
         if self.shape.collidepoint(mouse_pos):
             pygame.draw.rect(screen, (0, 255, 255), self.shape)
         pygame.draw.rect(screen, self.color, self.shape, 5)
@@ -42,7 +42,7 @@ class Menu:
         self.labels: list[str] = ["easy", "medium", "hard", "challenger"]
         self.menu_font: Any = None
 
-    def run(self):
+    def run(self) -> None:
         pygame.init()
         self.screen = pygame.display.set_mode((self.width, self.height))
         clock = pygame.time.Clock()
@@ -52,7 +52,7 @@ class Menu:
             self.draw()
             clock.tick(60)
 
-    def prepare_layout(self):
+    def prepare_layout(self) -> None:
         i = 0
         self.menu_font = pygame.font.SysFont("impact", 100, True)
         for x in self.labels:
@@ -60,14 +60,14 @@ class Menu:
             self.buttons.append(new_button)
             i += 88
 
-    def handle_events(self):
+    def handle_events(self) -> None:
         for event in pygame.event.get():
             if event.type == pygame.QUIT or self.status == "DONE":
                 self.running = False
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
                 self.update(event.pos)
 
-    def update(self, pos):
+    def update(self, pos: tuple[int, int]) -> None:
         for b in self.buttons:
             if b.shape.collidepoint(pos):
                 self.map += f"/{b.name}"
@@ -80,7 +80,7 @@ class Menu:
                 self.prepare_layout()
                 break
 
-    def draw(self):
+    def draw(self) -> None:
         if self.status == "HOME":
             self.screen.fill("gold")
             title = self.menu_font.render("FLY-IN GAME:"
@@ -98,7 +98,7 @@ class Menu:
             b.draw_button(self.screen, mouse_pos)
         pygame.display.flip()
 
-    def set_labels(self, level):
+    def set_labels(self, level: str) -> None:
         self.labels.clear()
         if level == "easy":
             self.labels = ["01_linear_path",

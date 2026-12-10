@@ -1,4 +1,4 @@
-from a_star import a_star
+from a_star import AStar
 from errors import MapError
 from hubs import Hub, StartHub, EndHub
 
@@ -13,7 +13,7 @@ class Drone():
         self.r_count: int = 0
         self.landed: bool = False
 
-    def booking_hub(self):
+    def booking_hub(self) -> None:
         for i, (curr, t) in enumerate(self.path):
             if i > 0:
                 previous_hub = self.path[i - 1][0]
@@ -23,12 +23,13 @@ class Drone():
             if curr is not self.start and curr is not self.goal:
                 curr.book(t)
 
-    def create_new_path(self):
-        self.path = a_star(self.start, self.goal)
+    def create_new_path(self) -> None:
+        a_star: AStar = AStar()
+        self.path = a_star.algorithm(self.start, self.goal)
         if not self.path:
             raise MapError("no path has been found")
 
-    def has_landed(self):
+    def has_landed(self) -> bool:
         if self.pos == self.goal:
             return True
         return False
