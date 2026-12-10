@@ -19,7 +19,7 @@ class Hub:
         self.coord: tuple = coord
         self.color: str = "cyan"
         self.zone: str = "normal"
-        self.max_c: float = 1.0
+        self.max_c: int = 1
         self.data: Any = data or []
         self.connection: set[Any] = set()
         self.n_hubs: set[Hub] = set()

@@ -59,6 +59,7 @@ class PygameMap:
         self.offset_y: float = 0.0
         self.max_x: float = 0.0
         self.min_y: float = 0.0
+        self.to_print: str = ""
 
     def set_drone(self):
         for d in self.game_map.drones:
@@ -131,7 +132,7 @@ class PygameMap:
         for d, h in moves:
             if h.zone == "restricted" and d.r_count == 0:
                 conn = h.get_connection(h.parent)
-                print(f"{GREEN}<D{d.id}>-<{conn.a.name}-{conn.b.name}>{RESET}")
+                self.to_print += f"{GREEN}<D{d.id}>-<{conn.a.name}-{conn.b.name}>{RESET} "
                 dx = (self.to_screen(h.coord)[0]
                       - self.cat_drone[d].coord[0]) / 2
                 dy = (self.to_screen(h.coord)[1]
@@ -141,11 +142,14 @@ class PygameMap:
                                              dy + self.cat_drone[d].coord[1]))
                 d.r_count += 1
             else:
-                print(f"{GREEN}<D{d.id}>-<{h.name}>{RESET}")
+                self.to_print += f"{GREEN}<D{d.id}>-<{h.name}>{RESET} "
                 self.cat_drone[d].set_target(self.to_screen(h.coord))
                 d.r_count = 0
             if h is self.game_map.end:
                 d.landed = True
+        self.to_print.strip()
+        print(f"{GREEN}{self.to_print}{RESET}")
+        self.to_print = ""
         self.turn = current_turn
 
     def draw(self):
