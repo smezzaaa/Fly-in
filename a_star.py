@@ -70,9 +70,8 @@ def a_star(start: StartHub, end: EndHub) -> list[tuple]:
                 connection = n.get_connection(curr[0])
                 if connection.is_full_at(curr[1] + 1):
                     continue
-            else:
-                if n.is_full_at(next_t):
-                    continue
+            if n.is_full_at(next_t):
+                continue
             move_cost = next_t - curr[1]
             temp_path = g_costs[curr] + move_cost
             previous_cost = g_costs.get(next_state, float("inf"))
