@@ -1,5 +1,4 @@
 from hubs import Hub, EndHub, StartHub
-from typing import Any
 
 
 class AStar:
@@ -15,10 +14,12 @@ class AStar:
         dst_y: int = abs(ay - by)
         return (dst_x + dst_y)
 
-    def retrace_path(self, parents: dict[tuple, tuple],
-                     end: tuple[Hub, int]) -> list[tuple[Hub, int]]:
+    def retrace_path(
+            self,
+            parents: dict[tuple[Hub, int], tuple[Hub, int] | None],
+            end: tuple[Hub, int]) -> list[tuple[Hub, int]]:
         raw: list[tuple[Hub, int]] = []
-        curr = end
+        curr: tuple[Hub, int] | None = end
         while curr is not None:
             raw.append(curr)
             curr = parents[curr]
@@ -39,11 +40,14 @@ class AStar:
         else:
             return curr_t + 1
 
-    def algorithm(self, start: StartHub, end: EndHub) -> list[tuple]:
-        logged: list[tuple] = []
-        seen: set[tuple] = set()
-        g_costs = {(start, 0): 0}
-        parents: dict[tuple, Any] = {(start, 0): None}
+    def algorithm(self, start: StartHub,
+                  end: EndHub) -> list[tuple[Hub, int]]:
+        logged: list[tuple[Hub, int]] = []
+        seen: set[tuple[Hub, int]] = set()
+        g_costs: dict[tuple[Hub, int], int] = {(start, 0): 0}
+        parents: dict[tuple[Hub, int], tuple[Hub, int] | None] = {
+            (start, 0): None
+        }
         logged.append((start, 0))
         start.h_cost = self.get_distance(start, end)
 

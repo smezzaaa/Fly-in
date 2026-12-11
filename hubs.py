@@ -14,10 +14,10 @@ ZONE_KEYS = {
 
 
 class Hub:
-    def __init__(self, name: str, coord: tuple,
+    def __init__(self, name: str, coord: tuple[int, int],
                  data: list[list[str]] | None = None):
         self.name: str = name
-        self.coord: tuple = coord
+        self.coord: tuple[int, int] = coord
         self.color: str = "cyan"
         self.zone: str = "normal"
         self.max_c: float = 1.0
@@ -90,7 +90,7 @@ class Hub:
         raise MapError(f" connection <{self.name}-{neighbour.name}> not found")
         return None
 
-    def get_cost(self, g_costs: dict[tuple[Any, int], int],
+    def get_cost(self, g_costs: dict[tuple["Hub", int], int],
                  t: int) -> float:
         self.g_cost = g_costs[(self, t)]
         return self.g_cost + self.h_cost + self.t_cost
@@ -100,7 +100,7 @@ class Hub:
 
 
 class StartHub(Hub):
-    def __init__(self, name: str, coord: tuple,
+    def __init__(self, name: str, coord: tuple[int, int],
                  data: list[list[str]] | None = None):
         super().__init__(name, coord, data)
         self.max_c: float = float("inf")
@@ -113,7 +113,7 @@ class StartHub(Hub):
 
 
 class EndHub(Hub):
-    def __init__(self, name: str, coord: tuple,
+    def __init__(self, name: str, coord: tuple[int, int],
                  data: list[list[str]] | None = None):
         super().__init__(name, coord, data)
         self.max_c: float = float("inf")

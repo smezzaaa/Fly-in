@@ -21,7 +21,8 @@ class Button:
         else:
             self.font = pygame.font.SysFont("impact", 70)
 
-    def draw_button(self, screen: Surface, mouse_pos: tuple) -> None:
+    def draw_button(self, screen: Surface,
+                    mouse_pos: tuple[int, int]) -> None:
         if self.shape.collidepoint(mouse_pos):
             pygame.draw.rect(screen, (0, 255, 255), self.shape)
         pygame.draw.rect(screen, self.color, self.shape, 5)

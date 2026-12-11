@@ -9,7 +9,7 @@ class Drone():
         self.goal: EndHub = goal
         self.id: int = id
         self.pos: Hub = pos
-        self.path: list = []
+        self.path: list[tuple[Hub, int]] = []
         self.r_count: int = 0
         self.landed: bool = False
 

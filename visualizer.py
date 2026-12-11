@@ -11,14 +11,14 @@ RESET = "\033[0m"
 
 
 class NyanCat(pygame.sprite.Sprite):
-    def __init__(self, image: Any, coord: tuple):
+    def __init__(self, image: Any, coord: tuple[float, float]):
         super().__init__()
         self.image: Any = image
-        self.coord: tuple = coord
+        self.coord: tuple[float, float] = coord
         self.turn: int = 0
         self.rect: Rect = self.image.get_rect()
         self.rect.center = (int(coord[0]), int(coord[1]))
-        self.target: tuple = (coord[0], coord[1])
+        self.target: tuple[float, float] = (coord[0], coord[1])
 
     def set_target(self, pos: tuple[float, float]) -> None:
         self.target = (float(pos[0]), float(pos[1]))
@@ -49,7 +49,7 @@ class PygameMap:
         self.turn_label: Any = None
         self.screen: Any = None
         self.font: pygame.font.Font = pygame.font.SysFont("impact", 24)
-        self.cat: pygame.sprite.Group = pygame.sprite.Group()
+        self.cat: pygame.sprite.Group[NyanCat] = pygame.sprite.Group()
         self.cat_drone: dict[Drone, NyanCat] = {}
         self.scale: float = 0.0
         self.offset_x: float = 0.0
@@ -103,7 +103,7 @@ class PygameMap:
         self.offset_y = (self.height - drawn_height) / 2
         self.set_drone()
 
-    def to_screen(self, coord: tuple) -> tuple:
+    def to_screen(self, coord: tuple[int, int]) -> tuple[int, int]:
         x, y = coord
         screen_x = self.offset_x + (x - self.min_x) * self.scale
         if self.game_map.name == "/challenger/01_the_impossible_dream":

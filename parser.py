@@ -189,8 +189,9 @@ class MapGen:
         connection.extract_data()
         self.connections.append(connection)
 
-    def h_metadata_parser(self, data: str, msg: str) -> list[list]:
-        parsed = []
+    def h_metadata_parser(self, data: str,
+                          msg: str) -> list[list[str]]:
+        parsed: list[list[str]] = []
         data = data.strip()
         fb = data.find("[")
         sb = data.find("]")
@@ -210,8 +211,9 @@ class MapGen:
             parsed.append(k_v)
         return parsed
 
-    def c_metadata_parser(self, data: str, msg: str) -> list[list]:
-        parsed = []
+    def c_metadata_parser(self, data: str,
+                          msg: str) -> list[list[str]]:
+        parsed: list[list[str]] = []
         data = data.strip()
         fb = data.find("[")
         sb = data.find("]")
